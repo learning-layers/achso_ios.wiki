@@ -1,20 +1,12 @@
+# achso\_ios file overview
+
+This is an overview over the files in achso\_ios.
+
+Note: This is automatically generated from `directories.md` so changes may get overwritten.
 
 ## entities/
 
 These are data structures used in the code.
-
-#### VideoInfo.swift
-`VideoInfo` is a lightweight video structure. It has enough data to be used in the browsing screen, but not enough for usage.
-
-When an user selects a video for some purpose a full `Video` object is fetched by the `id`, see [Video.swift](#videoswift).
-
-Serializable to Core Data for quick loading and storing.
-
-#### Video.swift
-`Video` maps to the video manifest JSON format and exposes all the data.
-It has some extra data such as if the video is modified or which user downloaded it.
-
-This is not used for playback or editing purposes, see [ActiveVideo.swift](#activevideoswift).
 
 #### ActiveVideo.swift
 `ActiveVideo` is an video that is currently played or edited, in a better data structure.
@@ -41,8 +33,10 @@ However it's more convenient to work with classes in Swift as struct references 
 `AnnotationBatch` is a batch of Annotations in a single time point.
 See [ActiveVideo.swift](#activevideoswift) and [Annotation.swift](#annotationswift).
 
-#### User.swift
-`User` maps to the user objects used in the manifest JSON format.
+#### Genre.swift
+Genres exist in two forms, a culture-invariant ID such as "good_work" or "problem" and a localized string such as "Good work" or "Ongelma".
+
+This mapping is often required so the localizations are defined here.
 
 #### Group.swift
 A group in achrails.
@@ -53,22 +47,47 @@ Contains some info and a list of video IDs.
 
 See [Group.swift](#groupswift).
 
-#### Genre.swift
-Genres exist in two forms, a culture-invariant ID such as "good_work" or "problem" and a localized string such as "Good work" or "Ongelma".
+#### User.swift
+`User` maps to the user objects used in the manifest JSON format.
 
-This mapping is often required so the localizations are defined here.
+#### Video.swift
+`Video` maps to the video manifest JSON format and exposes all the data.
+It has some extra data such as if the video is modified or which user downloaded it.
+
+This is not used for playback or editing purposes, see [ActiveVideo.swift](#activevideoswift).
+
+#### VideoInfo.swift
+`VideoInfo` is a lightweight video structure. It has enough data to be used in the browsing screen, but not enough for usage.
+
+When an user selects a video for some purpose a full `Video` object is fetched by the `id`, see [Video.swift](#videoswift).
+
+Serializable to Core Data for quick loading and storing.
 
 
 ## player/
 
 This is the player activity of the app. It is a single view with many custom view and layer types.
 
-#### PlayerViewController.swift
-`PlayerViewController` is the view controller for the video player activity.
+#### AnnotationImages.swift
+Manages the annotation ring graphics.
 
-It mostly just loads the video into an `AVPlayerView` (see [AVPlayerView.swift](#avplayerviewswift)) and bridges the UI to the `PlayerController` (see [PlayerController.swift](#playercontrollerswift)).
+Request an image by parameters with `getAnnotationImage`.
+It renders a new image using gradients or returns a cached copy.
 
-The UI is mostly updated in a single function `refreshView()` which moves the data from the `PlayerController` to the interface components.
+#### AnnotationWaitBarView.swift
+`AnnotationWaitBarView` is the progress bar in the bottom of the screen when annotations are displayed while playing.
+
+#### AVPlayerView.swift
+`AVPlayerView` is just a view wrapping an `AVPlayer` for playback.
+
+#### PlayButtonLayer.swift
+`PlayButtonLayer` draws the morphing play/pause button. See [PlayButtonView.swift](#playbuttonviewswift).
+
+#### PlayButtonView.swift
+`PlayButtonView` is the play/pause button in the player view.
+Most of the functionality is handled by the base class `UIControl`, so this handles mostly the state changing.
+
+Uses [PlayButtonLayer.swift](#playbuttonlayerswift) for display.
 
 #### PlayerController.swift
 This implements the logic for the player.
@@ -81,24 +100,22 @@ If some state has no response for an event it may switch into another and delega
 
 This file also contains the logic for editing the annotations in the `AnnotationEditHandler.annotationEdit` function.
 
-#### VideoView.swift
-`VideoView` is the view in the player that actually contains the video with the annotations.
+#### PlayerViewController.swift
+`PlayerViewController` is the view controller for the video player activity.
 
-The annotations are done as separate `CALayer`s to reduce overdraw.
+It mostly just loads the video into an `AVPlayerView` (see [AVPlayerView.swift](#avplayerviewswift)) and bridges the UI to the `PlayerController` (see [PlayerController.swift](#playercontrollerswift)).
 
-Uses [AVPlayerView.swift](#avplayerviewswift) and [AnnotationImages.swift](#annotationimagesswift) for display.
+The UI is mostly updated in a single function `refreshView()` which moves the data from the `PlayerController` to the interface components.
 
-#### VideoPlayer.swift
-`VideoPlayer` wraps an `AVPlayer` and hides most of the complexity providing a simple `VideoPlayerDelegate` API.
+#### SeekAnnotationLayer.swift
+`SeekAnnotationLayer` is a `CALayer` responsible for drawing the annotation markers on the seek bar.
 
-#### AVPlayerView.swift
-`AVPlayerView` is just a view wrapping an `AVPlayer` for playback.
+See [SeekBarView.swift](#seekbarviewswift).
 
-#### AnnotationImages.swift
-Manages the annotation ring graphics.
+#### SeekBarLayer.swift
+`SeekAnnotationLayer` is a `CALayer` responsible for drawing the seek bar itself, that is the background, the filled area and the ball.
 
-Request an image by parameters with `getAnnotationImage`.
-It renders a new image using gradients or returns a cached copy.
+See [SeekBarView.swift](#seekbarviewswift).
 
 #### SeekBarView.swift
 `SeekBarView` is the seek bar in the player view.
@@ -106,32 +123,57 @@ Most of the functionality is handled by the base class `UIControl`, so this hand
 
 Uses [SeekBarLayer.swift](#seekbarlayerswift) and [SeekAnnotationLayer.swift](#seekannotationlayerswift) for display.
 
-#### SeekBarLayer.swift
-`SeekAnnotationLayer` is a `CALayer` responsible for drawing the seek bar itself, that is the background, the filled area and the ball.
+#### VideoPlayer.swift
+`VideoPlayer` wraps an `AVPlayer` and hides most of the complexity providing a simple `VideoPlayerDelegate` API.
 
-See [SeekBarView.swift](#seekbarviewswift).
+#### VideoView.swift
+`VideoView` is the view in the player that actually contains the video with the annotations.
 
-#### SeekAnnotationLayer.swift
-`SeekAnnotationLayer` is a `CALayer` responsible for drawing the annotation markers on the seek bar.
+The annotations are done as separate `CALayer`s to reduce overdraw.
 
-See [SeekBarView.swift](#seekbarviewswift).
-
-#### PlayButtonView.swift
-`PlayButtonView` is the play/pause button in the player view.
-Most of the functionality is handled by the base class `UIControl`, so this handles mostly the state changing.
-
-Uses [PlayButtonLayer.swift](#playbuttonlayerswift) for display.
-
-#### PlayButtonLayer.swift
-`PlayButtonLayer` draws the morphing play/pause button. See [PlayButtonView.swift](#playbuttonviewswift).
-
-#### AnnotationWaitBarView.swift
-`AnnotationWaitBarView` is the progress bar in the bottom of the screen when annotations are displayed while playing.
+Uses [AVPlayerView.swift](#avplayerviewswift) and [AnnotationImages.swift](#annotationimagesswift) for display.
 
 
 ## broswer/
 
 This is the main activity of the app. It is based on a split view, but mostly only the `VideosViewController` is visible.
+
+#### BrowserViewController.swift
+`BrowserViewController` is the parent view controller that contains both [CategoriesViewController.swift](#categoriesviewcontrollerswift) and [VideosViewController.swift](#videosviewcontrollerswift) .
+
+#### CategoriesViewController.swift
+`CategoriesViewController` is the left-hand side view in the browsing activity. It manages a list view of the groups and changes the data source of [VideosViewController.swift](#videosviewcontrollerswift) .
+
+#### Collection.swift
+`Collection` is a filtered collection of videos by some criteria.
+
+#### GradientLayer.swift
+`GradientLayer` is just a simple `CALayer` that just fills the area with a gradient.
+It is used in [VideoCellView.swift](#videocellviewswift) to make the dark gradient over the thumbnail.
+
+#### QRScanViewController.swift
+`QRScanViewController` handles the scanning of QR codes for both tagging and searching videos.
+
+It uses `AVCaptureMetadataOutput` internally for recognizing the QR code from a video feed.
+
+#### SharesViewController.swift
+`SharesViewController` wraps an `WKWebView` and displays the achrails web UI for some group management related functions.
+
+Authentication is done with OAuth2 by passing Bearer token manually to the requests with a custom `X-Refresh-Token` header in case the token expires.
+
+It has some Javascript bridging to modify the look of the site a little bit.
+
+#### VideoCellView.swift
+`VideoCellView` represents one cell in the grid.
+
+Uses [SDWebImage](https://github.com/rs/SDWebImage) to fetch and display the image.
+Uses [GradientLayer.swift](#gradientlayerswift) for the gradient.
+
+#### VideoDetailsViewController.swift
+`VideoDetailsViewController` is used to display the info of one or multiple videos.
+Currently it's a pretty bare bones form view.
+
+Uses [XLForm](https://github.com/xmartlabs/XLForm) internally.
 
 #### VideosViewController.swift
 `VideosViewController` is the right-hand side view of the browsing activity that contains the video thumbnail grid.
@@ -146,44 +188,33 @@ It handles these:
 - Changing the UI depending on the state (selecting or not)
 - Creates the video objects from recorded videos
 
-#### VideoCellView.swift
-`VideoCellView` represents one cell in the grid.
-
-Uses [SDWebImage](https://github.com/rs/SDWebImage) to fetch and display the image.
-Uses [GradientLayer.swift](#gradientlayerswift) for the gradient.
-
-#### GradientLayer.swift
-`GradientLayer` is just a simple `CALayer` that just fills the area with a gradient.
-It is used in [VideoCellView.swift](#videocellviewswift) to make the dark gradient over the thumbnail.
-
-#### CategoriesViewController.swift
-`CategoriesViewController` is the left-hand side view in the browsing activity. It manages a list view of the groups and changes the data source of [VideosViewController.swift](#videosviewcontrollerswift) .
-
-#### Collection.swift
-`Collection` is a filtered collection of videos by some criteria.
-
-#### SharesViewController.swift
-`SharesViewController` wraps an `WKWebView` and displays the achrails web UI for some group management related functions.
-
-Authentication is done with OAuth2 by passing Bearer token manually to the requests with a custom `X-Refresh-Token` header in case the token expires.
-
-It has some Javascript bridging to modify the look of the site a little bit.
-
-#### VideoDetailsViewController.swift
-`VideoDetailsViewController` is used to display the info of one or multiple videos.
-Currently it's a pretty bare bones form view.
-
-Uses [XLForm](https://github.com/xmartlabs/XLForm) internally.
-
-#### QRScanViewController.swift
-`QRScanViewController` handles the scanning of QR codes for both tagging and searching videos.
-
-It uses `AVCaptureMetadataOutput` internally for recognizing the QR code from a video feed.
-
 
 ## backend/
 
 Here is code that communicates with external servers. `VideoRepository` contains most of the logic. Other files are mostly wrappers for service APIs.
+
+#### AchMinUpUploader.swift
+API wrapper for achminup, see https://github.com/bqqbarbhg/achminup
+
+Achminup or "acsho minimal uploader" is just a simple PHP script that receives files, so it does not generate thumbnails. Uploading is done using simple HTTP post.
+
+Note: This has no authentication.
+
+#### AchRails.swift
+API wrapper for achrails, see https://github.com/learning-layers/achrails
+
+Note: This is only for wrapping the API. All the real logic relating to the syncing of the video and group data is handled in [VideoRepository.swift](#videorepositoryswift).
+
+achrails is used as the general backend for Ach so!. Authentication is done with OIDC as is with to the other Layers backends.
+
+The server does not store actual video data, but only references to data uploaded to other services. Groups and video sharing are fully stored in achrails.
+
+All communication to the Social Semantic Server is done through achrails.
+
+#### Uploader.swift
+Defines interfaces for uploading video and thumbnail data.
+
+Video upload can potentially result in also a thumbnail if the service supports it, otherwise a separate thumbnail uploading service might be used.
 
 #### VideoRepository.swift
 VideoRepository manages the uploading and downloading of videos and groups.
@@ -202,29 +233,6 @@ It uses [Tasks.swift](#tasksswift) to break the operation into smaller chunks. T
 
 Uses [AchRails.swift](#achrailsswift) and [Uploader.swift](#uploaderswift) for connecting to the servers.
 
-#### AchRails.swift
-API wrapper for achrails, see https://github.com/learning-layers/achrails
-
-Note: This is only for wrapping the API. All the real logic relating to the syncing of the video and group data is handled in [VideoRepository.swift](#videorepositoryswift).
-
-achrails is used as the general backend for Ach so!. Authentication is done with OIDC as is with to the other Layers backends.
-
-The server does not store actual video data, but only references to data uploaded to other services. Groups and video sharing are fully stored in achrails.
-
-All communication to the Social Semantic Server is done through achrails.
-
-#### Uploader.swift
-Defines interfaces for uploading video and thumbnail data.
-
-Video upload can potentially result in also a thumbnail if the service supports it, otherwise a separate thumbnail uploading service might be used.
-
-#### AchMinUpUploader.swift
-API wrapper for achminup, see https://github.com/bqqbarbhg/achminup
-
-Achminup or "acsho minimal uploader" is just a simple PHP script that receives files, so it does not generate thumbnails. Uploading is done using simple HTTP post.
-
-Note: This has no authentication.
-
 
 ## lib/
 
@@ -236,6 +244,16 @@ HTTP requests are done with [Alamofire](https://github.com/Alamofire/Alamofire) 
 
 #### Alamotypes.swift
 Aliases for common Alamofire types.
+
+#### AuthenticatedHTTP.swift
+`AuthenticatedHTTP` is a HTTP client that can make requests using OAuth2 Bearer authentication. It retrieves the authentication tokens and tries to refresh them if they have expired.
+
+Uses [OAuth2.swift](#oauth2swift) internally.
+
+#### AuthUser.swift
+AuthUser is an object describing an OIDC user session. It owns the `TokenSet` used to make authenticated HTTP requests.
+
+It also defines serialization and deserialization methods for storing user state when closing the app.
 
 #### HTTPRequest.swift
 `HTTPRequest` is an object that specifies an HTTP request. This does not directly do any request but can be executed by some HTTP client supporting this basic structure.
@@ -275,16 +293,6 @@ Refreshing tokens:
     let responseJson = `executePostRequest`(refreshRequest.url, refreshRequest.body)
 
     let newTokens = OAuth2Tokens(responseJson)
-
-#### AuthenticatedHTTP.swift
-`AuthenticatedHTTP` is a HTTP client that can make requests using OAuth2 Bearer authentication. It retrieves the authentication tokens and tries to refresh them if they have expired.
-
-Uses [OAuth2.swift](#oauth2swift) internally.
-
-#### AuthUser.swift
-AuthUser is an object describing an OIDC user session. It owns the `TokenSet` used to make authenticated HTTP requests.
-
-It also defines serialization and deserialization methods for storing user state when closing the app.
 
 
 ### misc/
@@ -330,6 +338,12 @@ Simple keyword search implementation.
 
     let results = searchIndex.search("simple query")
 
+#### Secrets.swift
+Manages Secrets.plist that contains sensitive data that is kept out of version control.
+
+    let apiKey: String = Secrets.get("API_KEY")
+    let apiUrl = Secrets.getUrl("API_URL")
+
 #### Tasks.swift
 Simple task graph implementaiton. Tasks can dynamically spawn subtasks and defer to them when completed.
 
@@ -349,36 +363,32 @@ Tasks need to be completed or failed explcitly, which allows using asynchronous 
         }
     }
 
-#### Secrets.swift
-Manages Secrets.plist that contains sensitive data that is kept out of version control.
-
-    let apiKey: String = Secrets.get("API_KEY")
-    let apiUrl = Secrets.getUrl("API_URL")
-
 
 ### helpers/
 
 These are _helper_ files, that mostly wrap verbose or otherwise lousy APIs with simpler ones.
 These should not define any big concepts or behaviour.
 
-#### Vector2.swift
-Vector2 some common vector math operations that are more cumbersome to do with CGPoint or CGSize objects.
+#### AVHelper.swift
+Audiovisual helper functions.
 
-#### MathHelper.swift
-Miscellanious math helper functions.
-
-#### GradientHelper.swift
-Wraps `CGCreateGradientWithColors` with a simpler and more natural Swift API.
+Contains functions for creating and saving thumbnails from videos specified by an URL.
 
 #### DateHelper.swift
 Miscellanious date and time helper functions.
 
 Defines `iso8601DateFormatter` for parsing and writing to the Ach so! manifest format.
 
-#### AVHelper.swift
-Audiovisual helper functions.
+#### GradientHelper.swift
+Wraps `CGCreateGradientWithColors` with a simpler and more natural Swift API.
 
-Contains functions for creating and saving thumbnails from videos specified by an URL.
+#### HexColor.swift
+Functions for creating colors from hex values. Handy for inline declarations.
+
+    let color = hexCgColor(0x6495ED)
+
+#### ImageLoader.swift
+Implements SDWebImageManagerDelegate that crops downloaded images into 4:3 aspect ratio.
 
 #### JsonHelper.swift
 Defines `JSONObject` and `JSONArray` and wrappers for parsing and stringifying JSON data.
@@ -388,13 +398,11 @@ Also contains an extension `castGet` for naturally handling JSON with thrown err
     let json = parseJson(jsonString)
     let intValue: Int = json.castGet("someInt")
 
-#### HexColor.swift
-Functions for creating colors from hex values. Handy for inline declarations.
+#### MathHelper.swift
+Miscellanious math helper functions.
 
-    let color = hexCgColor(0x6495ED)
-
-#### ImageLoader.swift
-Implements SDWebImageManagerDelegate that crops downloaded images into 4:3 aspect ratio.
+#### Vector2.swift
+Vector2 some common vector math operations that are more cumbersome to do with CGPoint or CGSize objects.
 
 
 ### extensions/
