@@ -4,6 +4,12 @@ This is an overview over the files in achso\_ios.
 
 Note: This is automatically generated from `directories.md` so changes may get overwritten.
 
+## app/
+
+#### AppDelegate.swift
+`AppDelegate` is the main entry point of the application. Other than some initialization stuff it handles the low level connection to the Core Data.
+
+
 ## entities/
 
 These are data structures used in the code.
@@ -234,9 +240,7 @@ It uses [Tasks.swift](#tasksswift) to break the operation into smaller chunks. T
 Uses [AchRails.swift](#achrailsswift) and [Uploader.swift](#uploaderswift) for connecting to the servers.
 
 
-## lib/
-
-### net/
+## lib/net/
 
 Defines functionality for connecting to remote servers securely.
 
@@ -295,7 +299,7 @@ Refreshing tokens:
     let newTokens = OAuth2Tokens(responseJson)
 
 
-### misc/
+## lib/misc/
 
 Miscellaneous classes and utilities that are mostly contained in a single source file.
 
@@ -364,7 +368,7 @@ Tasks need to be completed or failed explcitly, which allows using asynchronous 
     }
 
 
-### helpers/
+## lib/helpers/
 
 These are _helper_ files, that mostly wrap verbose or otherwise lousy APIs with simpler ones.
 These should not define any big concepts or behaviour.
@@ -405,7 +409,7 @@ Miscellanious math helper functions.
 Vector2 some common vector math operations that are more cumbersome to do with CGPoint or CGSize objects.
 
 
-### extensions/
+## lib/extensions/
 
 Miscellaneous helper extension methods for existing objects.
 
