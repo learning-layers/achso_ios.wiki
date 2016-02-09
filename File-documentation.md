@@ -10,6 +10,20 @@ Note: This is automatically generated from `directories.md` so changes may get o
 `AppDelegate` is the main entry point of the application. Other than some initialization stuff it handles the low level connection to the Core Data.
 
 
+## auth/
+
+Things related to the setup
+
+#### LoginWebViewController.swift
+`LoginWebViewController` is a simple view controller containing one web view. It is used to display the OIDC logging in or registering page.
+The view controller tries to "trap" the login redirect and return the control to the app.
+
+#### Session.swift
+Manages a connection to a Layers Box or a public set of servers. `Session` consists of the current authenticated HTTP client and possible user.
+
+The session is stored in disk with `NSCoding` using `SessionData`.
+
+
 ## entities/
 
 These are data structures used in the code.
